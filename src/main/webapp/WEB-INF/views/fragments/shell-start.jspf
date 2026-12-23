@@ -1,0 +1,267 @@
+<%-- Shared page shell (top bar + sidebar). The including page must declare the
+     JSTL "c" and "fn" taglibs and set page variables first:
+       pageTitle  - text for the <title>
+       navActive  - dashboard | requests | equipment | desk | clubs | organizers | browse | new | mine | account --%>
+       
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
+<c:set var="isAdmin" value="${sessionScope.role eq 'COORDINATOR'}" />
+<c:set var="homeUrl" value="${isAdmin ? '/admin/dashboard' : '/organizer/dashboard'}" />
+<c:set var="gvAdminHome" value="${isAdmin and (navActive eq 'dashboard' or navActive eq 'requests')}" />
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><c:out value="${pageTitle}" /> | GearVault OS</title>
+<script>
+	try {
+		var savedTheme = localStorage.getItem("gearvault_theme");
+		if (savedTheme === "light" || savedTheme === "dark") {
+			document.documentElement.setAttribute("data-theme", savedTheme);
+		}
+	} catch (e) {
+	}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'"
+	href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="${ctx}/assets/css/liquid-glass.css?v=home26">
+<script defer src="${ctx}/assets/js/liquid-motion.js?v=home26"></script>
+</head>
+<body class="gv-app-body${gvAdminHome ? ' gv-admin-home' : ''}" >
+
+	<div class="ambient-scene" aria-hidden="true">
+		<c:choose>
+            <c:when test="${gvAdminHome}">
+                <i class="gv-wave"></i><i class="gv-wave"></i>
+                <i class="gv-wave"></i><i class="gv-wave"></i>
+            </c:when>
+            <c:otherwise><canvas id="mercuryCanvas"></canvas></c:otherwise>
+        </c:choose>
+	</div>
+
+	<div class="gv-shell frame-materialize" style="--frame-order: 0;">
+
+		<header class="gv-topbar glass-panel">
+			<div class="gv-topbar-left">
+				<button type="button" id="sidebarToggleBtn"
+					class="gv-icon-btn mobile-only" aria-label="Toggle menu"
+					aria-expanded="false" title="Menu">&#9776;</button>
+
+				<a href="${ctx}${homeUrl}" class="nav-brand"
+					data-loading-message="Opening your dashboard..."> <span
+					class="nav-brand-mark" aria-hidden="true"> <svg width="16"
+							height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z"
+								stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+              <circle cx="12" cy="12" r="3" fill="currentColor" />
+            </svg>
+				</span> <span class="nav-brand-name">GearVault OS</span>
+				</a>
+
+				<div class="gv-top-search">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+						<line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+					<input type="search" id="vaultSearchInput" autocomplete="off"
+						placeholder="${isAdmin ? 'Search asset ID, gear, or club...' : 'Search assets or events...'}"
+						aria-label="Search this page">
+				</div>
+			</div>
+
+			<nav class="gv-topbar-center" aria-label="Primary Navigation">
+				<c:choose>
+					<c:when test="${isAdmin}">
+						<a href="${ctx}/admin/dashboard"
+							class="gv-top-link ${navActive eq 'dashboard' ? 'active' : ''}"
+							data-loading-message="Opening overview...">Overview</a>
+						<a href="${ctx}/admin/requests"
+							class="gv-top-link ${navActive eq 'requests' ? 'active' : ''}"
+							data-loading-message="Opening requisitions..."> Requisitions <c:if
+								test="${nav.pending > 0}">
+								<span class="gv-pill-badge"><c:out value="${nav.pending}" /></span>
+							</c:if>
+						</a>
+						<a href="${ctx}/admin/equipment"
+							class="gv-top-link ${navActive eq 'equipment' ? 'active' : ''}"
+							data-loading-message="Opening vault stock...">Vault Stock</a>
+						<a href="${ctx}/admin/returns"
+							class="gv-top-link ${navActive eq 'desk' ? 'active' : ''}"
+							data-loading-message="Opening issue and return desk...">Returns</a>
+					</c:when>
+					<c:otherwise>
+						<a href="${ctx}/organizer/dashboard"
+							class="gv-top-link ${navActive eq 'dashboard' ? 'active' : ''}"
+							data-loading-message="Opening overview...">Overview</a>
+						<a href="${ctx}/organizer/equipment"
+							class="gv-top-link ${navActive eq 'browse' ? 'active' : ''}"
+							data-loading-message="Opening equipment...">Equipment</a>
+						<a href="${ctx}/organizer/requests"
+							class="gv-top-link ${navActive eq 'mine' ? 'active' : ''}"
+							data-loading-message="Opening your requests..."> My Requests <c:if
+								test="${navAction > 0}">
+								<span class="gv-pill-badge"><c:out value="${navAction}" /></span>
+							</c:if>
+						</a>
+					</c:otherwise>
+				</c:choose>
+			</nav>
+
+			<div class="gv-topbar-right">
+				<span class="nav-session-chip" title="${fn:escapeXml(sessionScope.email)}"> <span class="dot"></span>
+					<c:out value="${sessionScope.fullName}" />
+				</span>
+
+				<button type="button" id="gearvaultThemeToggle"
+					class="nav-theme-pill" aria-label="Switch theme"
+					title="Switch theme">
+					<span class="nav-theme-thumb" aria-hidden="true"></span> <span
+						class="nav-theme-glyph sun" aria-hidden="true">&#9728;&#65039;</span>
+					<span class="nav-theme-glyph moon" aria-hidden="true">&#127769;</span>
+				</button>
+
+				<form method="post" action="${ctx}/logout" class="inline-form"
+					data-loading-message="Signing out of GearVault OS...">
+					<button type="submit" class="nav-logout-icon-btn"
+						aria-label="Logout" title="Logout">
+						<svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+							stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+							stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+					</button>
+				</form>
+			</div>
+		</header>
+
+		<div class="gv-body-grid">
+
+			<aside class="gv-sidebar glass-panel" id="gvSidebar">
+				<nav class="gv-sidebar-nav" aria-label="Sidebar Navigation">
+					<div class="gv-side-header">Workspace</div>
+
+					<c:choose>
+						<c:when test="${isAdmin}">
+							<a href="${ctx}/admin/dashboard"
+								class="gv-nav-item ${navActive eq 'dashboard' ? 'active' : ''}"
+								data-loading-message="Opening overview..."><span>Dashboard
+									Overview</span></a>
+							<a href="${ctx}/admin/requests"
+								class="gv-nav-item ${navActive eq 'requests' ? 'active' : ''}"
+								data-loading-message="Opening requisitions..."><span>Club
+									Requisitions</span> <c:if test="${nav.pending > 0}">
+									<span class="gv-nav-count warn"><c:out
+											value="${nav.pending}" /></span>
+								</c:if></a>
+							<a href="${ctx}/admin/equipment"
+								class="gv-nav-item ${navActive eq 'equipment' ? 'active' : ''}"
+								data-loading-message="Opening equipment inventory..."><span>Equipment
+									Inventory</span> <span class="gv-nav-count"><c:out
+										value="${nav.equipment}" /></span></a>
+							<a href="${ctx}/admin/returns"
+								class="gv-nav-item ${navActive eq 'desk' ? 'active' : ''}"
+								data-loading-message="Opening issue and return desk..."><span>Issue
+									&amp; Return Desk</span> <c:if test="${nav.desk > 0}">
+									<span class="gv-nav-count ${nav.overdue > 0 ? 'warn' : ''}"><c:out
+											value="${nav.desk}" /></span>
+								</c:if></a>
+
+							<div class="gv-side-header spaced">People</div>
+							<a href="${ctx}/admin/clubs"
+								class="gv-nav-item ${navActive eq 'clubs' ? 'active' : ''}"
+								data-loading-message="Opening clubs..."><span>Clubs</span></a>
+							<a href="${ctx}/admin/organizers"
+								class="gv-nav-item ${navActive eq 'organizers' ? 'active' : ''}"
+								data-loading-message="Opening Club Organizers..."><span>Club
+									Organizers</span></a>
+						</c:when>
+						<c:otherwise>
+							<a href="${ctx}/organizer/dashboard"
+								class="gv-nav-item ${navActive eq 'dashboard' ? 'active' : ''}"
+								data-loading-message="Opening overview..."><span>Club
+									Overview</span></a>
+							<a href="${ctx}/organizer/equipment"
+								class="gv-nav-item ${navActive eq 'browse' ? 'active' : ''}"
+								data-loading-message="Opening equipment..."><span>Browse
+									Equipment</span></a>
+							<a href="${ctx}/organizer/requests?action=new"
+								class="gv-nav-item ${navActive eq 'new' ? 'active' : ''}"
+								data-loading-message="Opening request form..."><span>New
+									Request</span></a>
+							<a href="${ctx}/organizer/requests"
+								class="gv-nav-item ${navActive eq 'mine' ? 'active' : ''}"
+								data-loading-message="Opening your requests..."><span>My
+									Requests</span> <c:if test="${navAction > 0}">
+									<span class="gv-nav-count warn"><c:out
+											value="${navAction}" /></span>
+								</c:if></a>
+						</c:otherwise>
+					</c:choose>
+
+					<div class="gv-side-header spaced">Account</div>
+					<a href="${ctx}/change-password"
+						class="gv-nav-item ${navActive eq 'account' ? 'active' : ''}"
+						data-loading-message="Opening password settings..."><span>Change
+							Password</span></a>
+				</nav>
+
+				<div class="gv-side-promo">
+					<c:choose>
+						<c:when test="${isAdmin}">
+							<div class="gv-promo-top">
+								<div>
+									<div class="gv-promo-title">Equipment Desk</div>
+									<div class="gv-promo-sub">
+										<c:choose>
+											<c:when test="${nav.overdue > 0}">
+												<c:out value="${nav.overdue}" /> overdue return(s)</c:when>
+											<c:otherwise>All returns on time</c:otherwise>
+										</c:choose>
+									</div>
+								</div>
+								<span class="gv-promo-badge">ONLINE</span>
+							</div>
+							<a href="${ctx}/admin/requests?status=PENDING"
+								class="btn-yellow-primary gv-promo-cta"
+								data-loading-message="Opening pending requests...">
+								Review Pending &rarr; </a>
+						</c:when>
+						<c:otherwise>
+							<div class="gv-promo-top">
+								<div>
+									<div class="gv-promo-title">
+										<c:out value="${sessionScope.clubName}" />
+									</div>
+									<div class="gv-promo-sub">Club Organizer Workspace</div>
+								</div>
+								<span class="gv-promo-badge">CLUB</span>
+							</div>
+							<a href="${ctx}/organizer/requests?action=new"
+								class="btn-yellow-primary gv-promo-cta"
+								data-loading-message="Opening request form...">
+								Request Equipment &rarr; </a>
+						</c:otherwise>
+					</c:choose>
+				</div>
+			</aside>
+
+			<main class="gv-content">
+
+				<c:if test="${not empty sessionScope.flashMessage}">
+					<div class="gv-flash-wrap">
+						<div class="gv-flash ${sessionScope.flashLevel}" role="status">
+							<span><c:out value="${sessionScope.flashMessage}" /></span>
+							<button type="button" class="gv-flash-close"
+								aria-label="Dismiss message">&times;</button>
+						</div>
+					</div>
+					<c:remove var="flashMessage" scope="session" />
+					<c:remove var="flashLevel" scope="session" />
+				</c:if>

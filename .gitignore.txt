@@ -1,0 +1,31 @@
+# Java compiled files
+*.class
+
+# Build directories
+build/
+bin/
+target/
+out/
+
+# Eclipse workspace metadata
+.metadata/
+
+# Server logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Database credentials and secrets
+.env
+db.properties
+application-local.properties
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Generated deployment files
+*.war

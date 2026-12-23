@@ -1,0 +1,47 @@
+<%-- Closes the shell opened by shell-start.jspf and adds the shared dialogs and loader. --%>
+			</main>
+		</div>
+	</div>
+
+	<dialog id="gvConfirmDialog" class="co-confirm"
+		aria-labelledby="gvConfirmTitle" aria-describedby="gvConfirmMessage">
+		<form id="gvConfirmForm" method="post">
+			<input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+			<div id="gvConfirmFields"></div>
+			<h2 id="gvConfirmTitle">Please confirm</h2>
+			<p id="gvConfirmMessage"></p>
+
+			<div class="gv-field" id="gvConfirmNoteWrap" hidden>
+				<label class="glass-label" for="gvConfirmNote" id="gvConfirmNoteLabel">Note</label>
+				<textarea class="glass-input" id="gvConfirmNote" name="note"
+					maxlength="500" rows="3" disabled></textarea>
+			</div>
+
+			<div class="gv-field" id="gvConfirmPasswordWrap" hidden>
+				<label class="glass-label" for="gvConfirmPassword">Temporary
+					password</label> <input class="glass-input" id="gvConfirmPassword"
+					type="text" name="password" minlength="12" maxlength="72"
+					autocomplete="off" disabled>
+				<span class="field-hint">At least 12 characters. The organizer
+					must change it at the next sign-in.</span>
+			</div>
+
+			<div class="co-confirm-actions">
+				<button type="button" class="co-button" id="gvConfirmCancel">Cancel</button>
+				<button type="submit" class="co-button co-button-primary"
+					id="gvConfirmSubmit">Confirm</button>
+			</div>
+		</form>
+	</dialog>
+
+	<div class="navigation-loader" aria-hidden="true">
+		<div class="navigation-loader-card">
+			<span data-loading-text></span>
+			<div class="login-loading-track">
+				<span class="login-loading-bar"></span>
+			</div>
+		</div>
+	</div>
+	<div class="sr-only" role="status" data-loading-status></div>
+</body>
+</html>
